@@ -1,6 +1,6 @@
 # The Last Interview
 
-A short English-language browser horror game by [Kariernik](https://kariernik.ru). Survive a job interview, a five-second flashlight battery and a take-home assignment with an infinite print queue. Contains flashing lights and sudden scares.
+A short English and Russian browser horror game by [Kariernik](https://kariernik.ru). Survive a job interview, a five-second flashlight battery and a take-home assignment with an infinite print queue. Contains flashing lights and sudden scares.
 
 ## Play locally
 
@@ -13,7 +13,7 @@ Drag the pay slider. Tap responses or press 1, 2 or 3. Hold Space or the light b
 - hall.js uses procedural room geometry, a custom lighting shader, an articulated recruiter and batched meshes for rigid parts.
 - props.js builds six sets in the same hallway. A second camera captures an in-world portrait, an instanced paper storm spills from a printer, and an envelope opens to reveal the hiring decision.
 - game.js runs the branching story, two timed technical questions from a set of 18, an interruptible print queue and stereo cues. The round ID determines question selection, answer order and the badge number. Choices and salary affect the encounter. Replay a fixed setup with ?round=180.
-- result.js renders the evaluation card locally. A challenge link carries the round number only. The export and social preview use Kariernik's public route.
+- result.js renders the evaluation card locally. A challenge link carries the round number and language only. The export and social preview use Kariernik's public route.
 
 ## Build notes
 
@@ -22,3 +22,7 @@ Built with Codex. Condensed reconstruction prompt, edited for sharing:
 > Create an original satirical 3D survival horror game for Kariernik. The higher you drag the salary slider, the wider the recruiter smiles and the darker the office becomes. Let a pocket-sized Kariernik mascot warn you in private. A technical interviewer advances while you read, and a flashlight hides the question. At culture fit the office family photo already includes you. Make the unpaid assignment overflow the room with paper. Seven identical interviewers ask you to make a falling chart go up. Animate the offer envelope, hide an escape clue in the photograph and generate a personalized shareable report. Support touch and keyboard controls.
 
 Ambience created with Sound. Three.js and BufferGeometryUtils are distributed under the included MIT license. Anton and Manrope are distributed under the included SIL Open Font License. The Kariernik mascot and branding belong to Kariernik.
+
+## Languages
+
+Switch between English and Russian with EN or RU during a round. The game remembers the selection locally. Links can select [English](https://kariernik.ru/interview?lang=en) or [русский](https://kariernik.ru/interview?lang=ru). A fresh visit without a language parameter uses the saved preference or the browser language, with English as the fallback.

@@ -1,4 +1,5 @@
-import { props } from './props.js';
+import { tr, onLanguage } from './language.js';
+import { props } from './props.js?v=4';
 import * as T from './three.js';
 import { mergeGeometries } from './merge.js';
 export function hall(root) {
@@ -98,13 +99,16 @@ gl_FragColor=vec4(pow(max(rgb,vec3(0.)),vec3(.68))+(grit-.5)*.048,1.);}`,
     canvas.width = 512;
     canvas.height = 128;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 512, 128);
-    ctx.fillStyle = fg;
-    ctx.font = 'bold 86px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText(txt, 256, 96, 470);
     const map = new T.CanvasTexture(canvas);
+    onLanguage(() => {
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 512, 128);
+      ctx.fillStyle = fg;
+      ctx.font = 'bold 86px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(tr(txt), 256, 96, 470);
+      map.needsUpdate = true;
+    });
     map.colorSpace = T.SRGBColorSpace;
     build(
       new T.PlaneGeometry(w, h),

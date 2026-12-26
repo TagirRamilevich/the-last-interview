@@ -1,3 +1,4 @@
+import { lang, tr, onLanguage } from './language.js';
 import * as T from './three.js';
 
 // Each set is constructed once. The hallway stays in place behind the props.
@@ -11,9 +12,13 @@ export function props({ scene, box, enemy, lit, renderer }) {
     const canvas = document.createElement('canvas');
     canvas.width = 1024;
     canvas.height = Math.round((1024 * h) / w);
-    paint(canvas.getContext('2d'), canvas.width, canvas.height);
+
     const map = new T.CanvasTexture(canvas);
     map.colorSpace = T.SRGBColorSpace;
+    onLanguage(() => {
+      paint(canvas.getContext('2d'), canvas.width, canvas.height);
+      map.needsUpdate = true;
+    });
     const plane = new T.Mesh(
       new T.PlaneGeometry(w, h),
       new T.MeshBasicMaterial({ map })
@@ -30,7 +35,7 @@ export function props({ scene, box, enemy, lit, renderer }) {
       c.fillStyle = fg;
       c.textAlign = 'center';
       c.font = 'bold ' + h * 0.6 + 'px monospace';
-      c.fillText(title, w / 2, h * 0.71, w * 0.9);
+      c.fillText(tr(title), w / 2, h * 0.71, w * 0.9);
     };
   const desk = group();
   box(0, 0.96, -2.45, 3.8, 0.11, 2.5, 0x774c35, desk);
@@ -83,7 +88,7 @@ export function props({ scene, box, enemy, lit, renderer }) {
       '> 1 observer connected',
       '> camera: ON',
       '> _',
-    ].forEach((s, i) => c.fillText(s, 50, 90 + i * 91, w - 100));
+    ].forEach((s, i) => c.fillText(tr(s), 50, 90 + i * 91, w - 100));
   });
   const chair = group();
   box(0, 1.36, -0.26, 0.91, 1.18, 0.2, 0x292321, chair);
@@ -164,7 +169,7 @@ export function props({ scene, box, enemy, lit, renderer }) {
     c.fillRect(0, 0, w, h);
     c.fillStyle = '#ae2a16';
     c.font = 'bold 96px monospace';
-    c.fillText('UNPAID TASK', 70, 160);
+    c.fillText(tr('UNPAID TASK'), 70, 160, 880);
     c.fillStyle = '#323630';
     for (let i = 0; i < 23; i++)
       c.fillRect(70, 240 + 45 * i, 860 - (i % 4) * 75, 12);
@@ -218,7 +223,7 @@ export function props({ scene, box, enemy, lit, renderer }) {
     c.fillRect(0, 0, w, h);
     c.fillStyle = '#23201f';
     c.font = 'bold 60px monospace';
-    c.fillText('PRIVATE  /  HR', 235, 442);
+    c.fillText(tr('PRIVATE  /  HR'), 235, 442, 660);
   });
   board(
     flap,
@@ -237,7 +242,7 @@ export function props({ scene, box, enemy, lit, renderer }) {
       (s, i) => {
         c.fillStyle = i === 2 ? '#b72214' : '#181818';
         c.font = 'bold ' + [81, 54, 90][i] + 'px monospace';
-        c.fillText(s, w / 2, 135 + 132 * i);
+        c.fillText(tr(s), w / 2, 135 + 132 * i);
       }
     );
   });
@@ -264,6 +269,9 @@ export function props({ scene, box, enemy, lit, renderer }) {
   });
   chart.position.set(0, 0.29, -3.74);
   let prior = -1;
+  onLanguage(() => {
+    prior = -1;
+  });
   return function pose(
     { stage, age, opened, badge, chartTime, flip, grim, lean },
     t,
@@ -319,11 +327,11 @@ export function props({ scene, box, enemy, lit, renderer }) {
       photo.visible = false;
       const texture = badgePlate.material.map,
         canvas = texture.image;
-      placard('OUR FAMILY    /    NEW HIRE #' + badge)(
-        canvas.getContext('2d'),
-        canvas.width,
-        canvas.height
-      );
+      placard(
+        (lang === 'ru'
+          ? 'НАША СЕМЬЯ   /   ПРОПУСК №'
+          : 'OUR FAMILY    /    NEW HIRE #') + badge
+      )(canvas.getContext('2d'), canvas.width, canvas.height);
       texture.needsUpdate = true;
       snap.position.set(0, 1.64, -d + 5.8);
       renderer.setRenderTarget(portrait);

@@ -1,4 +1,8 @@
-import { makeCard } from './result.js?v=3';
+import { makeCard } from './result.js?v=4';
+import { lang, changeLanguage, onLanguage, tr } from './language.js';
+const chooseText = (en, ru) => (lang === 'ru' ? ru : en);
+const localize = (value) => (typeof value === 'function' ? value() : tr(value));
+
 const notes = [
   [
     'WHERE runs before grouping. HAVING filters groups.',
@@ -36,13 +40,14 @@ const invite =
   /^[0-9]{1,5}$/.test(roundParam) && Number(roundParam) < 46656
     ? Number(roundParam)
     : null;
-if (invite !== null) {
-  document.querySelector('#menu .tag').textContent =
-    'FRIEND CHALLENGE  /  #' + invite;
-  document.getElementById('start').firstChild.textContent = 'ACCEPT CHALLENGE ';
-}
-let challenge, note, card;
-import { hall } from './hall.js';
+let challenge,
+  note,
+  card,
+  currentPrompt,
+  notice,
+  report,
+  copied = false;
+import { hall } from './hall.js?v=4';
 const $ = (id) => document.getElementById(id);
 const draw = hall($('world'));
 const rounds = [
@@ -190,7 +195,92 @@ let pay = 95,
   delay = 0,
   step = 0;
 const show = (id, on) => ($(id).hidden = !on);
-const dollars = (n) => '$' + (n * 1000).toLocaleString('en-US');
+const dollars = (n) =>
+  '$' + (n * 1000).toLocaleString(lang === 'ru' ? 'ru-RU' : 'en-US');
+const brand = () => chooseText('KARIERNIK', 'КАРЬЕРНИК');
+function renderLanguage() {
+  document.documentElement.lang = lang;
+  document.title = chooseText(
+    'The Last Interview • Kariernik',
+    'Последнее собеседование • Карьерник'
+  );
+  for (const id of ['en', 'ru'])
+    $(id).setAttribute('aria-pressed', String(id === lang));
+  document.querySelector('.brand').lastChild.textContent = chooseText(
+    ' Kariernik',
+    ' Карьерник'
+  );
+  document.querySelector('#menu .tag').textContent =
+    invite !== null
+      ? chooseText('FRIEND CHALLENGE  /  #', 'ВЫЗОВ ДРУГА  /  №') + invite
+      : chooseText(
+          'DATA ANALYST   /   NIGHT SHIFT',
+          'АНАЛИТИК ДАННЫХ   /   НОЧНАЯ СМЕНА'
+        );
+  const title = document.querySelector('h1');
+  title.firstChild.textContent = chooseText('THE LAST', 'ПОСЛЕДНЕЕ');
+  title.querySelector('em').textContent = chooseText(
+    'INTERVIEW',
+    'СОБЕСЕДОВАНИЕ'
+  );
+  const tagline = document.querySelector('#menu p');
+  tagline.firstChild.textContent = chooseText(
+    'Six rounds. One offer.',
+    'Шесть этапов. Один оффер.'
+  );
+  tagline.lastChild.textContent = chooseText(
+    'How much of yourself will you give up?',
+    'Чем ты готов за него заплатить?'
+  );
+  $('start').firstChild.textContent =
+    invite !== null
+      ? chooseText('ACCEPT CHALLENGE ', 'ПРИНЯТЬ ВЫЗОВ ')
+      : chooseText('BEGIN INTERVIEW ', 'НАЧАТЬ СОБЕСЕДОВАНИЕ ');
+  document.querySelector('small').textContent = chooseText(
+    'Headphones recommended · Horror / flashing lights',
+    'Лучше в наушниках · Хоррор со вспышками света'
+  );
+  $('pause').textContent = chooseText('Ⅱ PAUSE', 'Ⅱ ПАУЗА');
+  $('salary').setAttribute(
+    'aria-label',
+    chooseText(
+      'Annual salary in thousands of dollars',
+      'Годовая зарплата в тысячах долларов'
+    )
+  );
+  $('money').textContent = dollars(pay);
+  $('hold').textContent = chooseText('HOLD ', 'УДЕРЖИВАЙ ');
+  $('key').textContent = chooseText('SPACE ', 'ПРОБЕЛ ');
+  $('push').textContent = chooseText('TO PUSH BACK', 'ДЛЯ ВСПЫШКИ');
+  document.querySelector('#phone strong').textContent =
+    brand() + chooseText('  •  PRIVATE', '  •  ЛИЧНОЕ');
+  $('save').textContent = chooseText('SAVE SCORECARD ↓', 'СКАЧАТЬ КАРТОЧКУ ↓');
+  $('link').textContent = chooseText(
+    'Practice at Kariernik (RU) ↗',
+    'Тренироваться в Карьернике ↗'
+  );
+  renderSound();
+  if (currentPrompt) renderPrompt();
+  if (state === 'paused') renderPause();
+  if (state === 'end') renderReport();
+  if (state === 'beat') $('notice').textContent = localize(notice);
+}
+for (const id of ['en', 'ru']) $(id).onclick = () => changeLanguage(id);
+function renderPrompt() {
+  const { topic, q, advice, actions } = currentPrompt;
+  $('round').textContent =
+    '0' +
+    (stage + 1) +
+    ' / 06   ·   ' +
+    tr(['HR', 'TECH', 'CULTURE', 'TASK', 'PANEL', 'OFFER'][stage]);
+  $('topic').textContent = localize(topic);
+  $('question').textContent = tr(q);
+  $('advice').textContent = localize(advice);
+  actions.forEach(
+    ([label], i) => ($('answers').children[i].textContent = localize(label))
+  );
+}
+
 const salaryRisk = () => (pay - 50) / 200;
 const widePanel = () =>
   innerWidth / innerHeight < 0.9
@@ -199,6 +289,10 @@ const widePanel = () =>
 function mode(next) {
   state = next;
   holding = false;
+  const controls = $('languages');
+  if (state === 'paused' || state === 'end')
+    $('overlay').querySelector('article').prepend(controls);
+  else document.querySelector('header div').prepend(controls);
   for (const [id, active] of Object.entries({
     menu: state === 'menu',
     play: state === 'play',
@@ -222,20 +316,14 @@ function damage(amount, why) {
 }
 function beat(text, next, seconds = 2) {
   mode('beat');
-  $('notice').textContent = text;
+  notice = text;
+  $('notice').textContent = localize(text);
   callback = next;
   delay = seconds;
 }
 function promptPlayer(topic, q, advice, actions) {
   mode('play');
-  $('round').textContent =
-    '0' +
-    (stage + 1) +
-    ' / 06   ·   ' +
-    ['HR', 'TECH', 'CULTURE', 'TASK', 'PANEL', 'OFFER'][stage];
-  $('topic').textContent = topic;
-  $('question').textContent = q;
-  $('advice').textContent = advice;
+  currentPrompt = { topic, q, advice, actions };
   if (stage !== 3 || !tries) {
     hit(980, 0.16, 0.036, -0.6);
     $('phone').animate(
@@ -254,7 +342,7 @@ function promptPlayer(topic, q, advice, actions) {
   $('answers').replaceChildren(
     ...actions.map(([label, fn], i) => {
       const b = document.createElement('button');
-      b.textContent = label;
+
       b.dataset.key = i + 1;
       b.onclick = () => {
         if (state === 'play' && !holding) {
@@ -265,6 +353,7 @@ function promptPlayer(topic, q, advice, actions) {
       return b;
     })
   );
+  renderPrompt();
 }
 function enter(n) {
   stage = n;
@@ -367,12 +456,13 @@ $('salary').oninput = (e) => {
   if (n % 20 === 0) hit(180 - n * 0.43, 0.15, 0.12);
   pay = n;
   $('money').textContent = dollars(pay);
-  $('advice').textContent =
+  currentPrompt.advice =
     pay >= 200
       ? 'She stopped blinking. Expect less time to answer.'
       : pay >= 150
         ? 'Higher offers mean less time in the next round.'
         : 'Drag the salary up. Watch her smile.';
+  $('advice').textContent = tr(currentPrompt.advice);
 };
 function technical() {
   const topic = chapter === 0 ? 0 : 1 + (Math.floor(challenge / 36) % 5);
@@ -385,7 +475,7 @@ function technical() {
       () => {
         tech++;
         d = Math.min(8, d + 1.4);
-        beat('✓   ' + good + '\n' + note, advanceTech, 1.8);
+        beat(() => '✓   ' + tr(good) + '\n' + tr(note), advanceTech, 1.8);
       },
     ],
     [
@@ -394,13 +484,21 @@ function technical() {
         damage(15, 'Moved the CTO three meters closer.');
         d = Math.max(0.74, d - 3);
         if (d <= 1) return caught();
-        beat('KARIERNIK   /   ' + good + '\n' + note, advanceTech, 2.8);
+        beat(
+          () => brand() + '   /   ' + tr(good) + '\n' + tr(note),
+          advanceTech,
+          2.8
+        );
       },
     ],
   ];
   if (digit >= 3) actions.reverse();
   promptPlayer(
-    rounds[topic][0] + '   /   ' + (chapter + 1) + ' of 2',
+    () =>
+      tr(rounds[topic][0]) +
+      '   /   ' +
+      (chapter + 1) +
+      chooseText(' of 2', ' из 2'),
     q,
     chapter === 0
       ? 'He moves while you read. Hold the light bar to push him back.'
@@ -437,14 +535,18 @@ function printer() {
     '“It should only take 30 minutes.”',
     tries === 0
       ? 'Stop the print job. Hit the green zone three times.'
-      : 'Print queue: ' +
+      : () =>
+          chooseText('Print queue: ', 'В очереди ') +
           (832 + tries * 73) +
-          ' pages. ' +
+          chooseText(' pages. ', ' стр. Отменено ') +
           stamps +
-          ' / 3 overrides accepted.',
+          chooseText(' / 3 overrides accepted.', ' из 3.'),
     [
       [
-        'CANCEL PRINT   ·   ' + stamps + ' / 3',
+        () =>
+          chooseText('CANCEL PRINT   ·   ', 'ОТМЕНИТЬ ПЕЧАТЬ   ·   ') +
+          stamps +
+          ' / 3',
         () => {
           tries++;
           if (Math.abs(needle() - center) <= width / 2) {
@@ -583,9 +685,13 @@ function lift() {
     beat('ACCESS DENIED\n“Welcome back.”', () =>
       finish(
         'Back on payroll.',
-        'The lift needs badge ' +
+        () =>
+          chooseText('The lift needs badge ', 'Код лифта — ') +
           badge +
-          '. HR has enrolled you in mandatory team building.'
+          chooseText(
+            '. HR has enrolled you in mandatory team building.',
+            '. HR записал тебя на обязательный тимбилдинг.'
+          )
       )
     );
   };
@@ -593,16 +699,31 @@ function lift() {
     'SERVICE LIFT   /   Access code',
     'Enter your employee number.',
     code
-      ? 'I zoomed in on the family photo. Badge ' + badge + '.'
+      ? () =>
+          chooseText(
+            'I zoomed in on the family photo. Badge ',
+            'Увеличил фото. Твой пропуск — '
+          ) +
+          badge +
+          '.'
       : 'The number was on the family photo.',
     ['074', '047', '407'].map((n) => [n, n === badge ? go : fail])
   );
 }
 function finish(title, body) {
   mode('end');
-  $('label').textContent = 'KARIERNIK   /   HR REPORT';
-  $('headline').textContent = title;
-  $('copy').textContent = body;
+  report = { title, body };
+  copied = false;
+  renderReport();
+}
+function renderReport() {
+  const { title, body } = report;
+  $('label').textContent = chooseText(
+    'KARIERNIK   /   HR REPORT',
+    'КАРЬЕРНИК   /   ОТЧЁТ HR'
+  );
+  $('headline').textContent = tr(title);
+  $('copy').textContent = localize(body);
   $('report').replaceChildren();
   for (const [name, value] of [
     ['Salary requested', dollars(pay)],
@@ -613,15 +734,16 @@ function finish(title, body) {
     const cell = document.createElement('div'),
       dt = document.createElement('dt'),
       dd = document.createElement('dd');
-    dt.textContent = name;
+    dt.textContent = tr(name);
     dd.textContent = value;
     cell.append(dt, dd);
     $('report').append(cell);
   }
   $('incident').textContent =
-    (bonus ? '+$10k bonus · ' : '') + (incident || 'No concessions to HR.');
-  $('next').textContent = 'TRY AGAIN   ↻';
-  $('share').textContent = 'CHALLENGE A FRIEND';
+    (bonus ? chooseText('+$10k bonus · ', 'Премия $10 000 · ') : '') +
+    tr(incident || 'No concessions to HR.');
+  $('next').textContent = chooseText('TRY AGAIN   ↻', 'ЕЩЁ РАЗ   ↻');
+  renderShare();
   card = makeCard(
     {
       pay: dollars(pay) + (bonus ? ' + $10k' : ''),
@@ -644,9 +766,19 @@ $('next').onclick = () => {
   else start();
   audio();
 };
+function renderSound() {
+  $('sound').textContent = sound
+    ? chooseText('SOUND ON', 'ЗВУК ВКЛ')
+    : chooseText('MUTED', 'БЕЗ ЗВУКА');
+}
+function renderShare() {
+  $('share').textContent = copied
+    ? chooseText('CHALLENGE LINK COPIED ✓', 'ССЫЛКА СКОПИРОВАНА ✓')
+    : chooseText('CHALLENGE A FRIEND', 'БРОСИТЬ ВЫЗОВ ДРУГУ');
+}
 $('sound').onclick = () => {
   sound = !sound;
-  $('sound').textContent = sound ? 'SOUND ON' : 'MUTED';
+  renderSound();
   audio();
 };
 $('save').onclick = () => {
@@ -658,21 +790,33 @@ $('save').onclick = () => {
 $('share').onclick = async () => {
   const link = new URL(location.pathname, location.origin);
   link.searchParams.set('round', challenge);
+
+  link.searchParams.set('lang', lang);
   try {
     await navigator.clipboard.writeText(link.href);
-    $('share').textContent = 'CHALLENGE LINK COPIED ✓';
+    copied = true;
+    renderShare();
   } catch {
-    window.prompt('Copy this challenge link', link.href);
+    window.prompt(
+      chooseText('Copy this challenge link', 'Скопируй ссылку для друга'),
+      link.href
+    );
   }
 };
 function pause() {
   if (state !== 'play') return;
   mode('paused');
   audio();
-  $('headline').textContent = 'Coffee break.';
-  $('copy').textContent = 'HR can wait.';
-  $('label').textContent = 'KARIERNIK   /   ON HOLD';
-  $('next').textContent = 'RESUME   →';
+  renderPause();
+}
+function renderPause() {
+  $('headline').textContent = tr('Coffee break.');
+  $('copy').textContent = tr('HR can wait.');
+  $('label').textContent = chooseText(
+    'KARIERNIK   /   ON HOLD',
+    'КАРЬЕРНИК   /   ПАУЗА'
+  );
+  $('next').textContent = chooseText('RESUME   →', 'ПРОДОЛЖИТЬ   →');
 }
 $('pause').onclick = pause;
 window.addEventListener('blur', pause);
@@ -759,8 +903,12 @@ function frame(ms) {
         }
       }
       $('distance').textContent = techRound
-        ? 'CTO ' + d.toFixed(1) + ' m  /  LIGHT ' + battery.toFixed(1) + ' s'
-        : 'SANITY ' + sanity + '%';
+        ? 'CTO ' +
+          d.toFixed(1) +
+          chooseText(' m  /  LIGHT ', ' м  /  СВЕТ ') +
+          battery.toFixed(1) +
+          chooseText(' s', ' с')
+        : chooseText('SANITY ', 'РАССУДОК ') + sanity + '%';
     } else if (state === 'beat') {
       delay -= dt;
       if (delay <= 0) callback();
@@ -784,3 +932,5 @@ function frame(ms) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+onLanguage(renderLanguage);

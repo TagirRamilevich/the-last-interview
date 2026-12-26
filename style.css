@@ -659,3 +659,102 @@ a {
     padding: 10px;
   }
 }
+header div,
+#languages {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#languages {
+  gap: 0;
+}
+#languages button {
+  display: inline-block;
+  width: auto;
+  margin: 0;
+  letter-spacing: 0;
+  font-size: 12px;
+  padding: 12px 10px;
+}
+#languages button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #131817;
+  border-color: var(--ink);
+}
+#overlay #languages {
+  margin-bottom: 14px;
+}
+#overlay #languages button {
+  padding: 7px 12px;
+}
+:lang(ru) h1 {
+  font: 800 min(8.6vh, 5.6vw) / 1.09 Manrope;
+  letter-spacing: -0.055em;
+}
+:lang(ru) main {
+  max-width: 90vw;
+}
+:lang(ru) #question {
+  text-wrap: pretty;
+}
+:lang(ru) #notice {
+  line-height: 1.35;
+}
+@media (max-width: 680px) {
+  #languages button,
+  header div button {
+    padding: 10px 7px;
+    font-size: 10px;
+  }
+  :lang(ru) h1 {
+    font-size: min(9.55vw, 7vh);
+  }
+  :lang(ru) main small {
+    max-width: 84vw;
+  }
+  :lang(ru) #advice {
+    font-size: 13px;
+  }
+  :lang(ru) #answers button {
+    overflow-wrap: anywhere;
+  }
+  :lang(ru) #answers button:before {
+    margin-right: 5px;
+  }
+}
+@media (max-width: 400px) {
+  .brand {
+    font-size: 17px;
+  }
+  header div {
+    gap: 3px;
+  }
+  #languages button,
+  header div button {
+    padding: 10px 5px;
+  }
+  :lang(ru) #round,
+  :lang(ru) #distance {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+}
+html[lang='ru'] .brand {
+  font:
+    800 clamp(14px, 4vw, 21px) Manrope,
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+@media (max-width: 355px) {
+  html[lang='ru'] .brand i {
+    display: none;
+  }
+  html[lang='ru'] .brand {
+    font-size: 13px;
+  }
+  html[lang='ru'] #languages button,
+  html[lang='ru'] header div button {
+    font-size: 9px;
+    padding: 10px 4px;
+  }
+}

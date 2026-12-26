@@ -34,7 +34,7 @@
         document.head.append(base);
       }
     </script>
-    <link rel="stylesheet" href="style.css?v=3" />
+    <link rel="stylesheet" href="style.css?v=4" />
   </head>
   <body>
     <div id="world"></div>
@@ -42,6 +42,10 @@
     <header>
       <span class="brand"><i></i> Kariernik</span>
       <div>
+        <span id="languages"
+          ><button lang="en" id="en">EN</button
+          ><button lang="ru" id="ru">RU</button></span
+        >
         <button id="pause" hidden>Ⅱ PAUSE</button>
         <button id="sound">SOUND ON</button>
       </div>
@@ -85,7 +89,8 @@
         </article>
 
         <button id="torch" hidden>
-          HOLD <span id="key">SPACE </span>TO PUSH BACK
+          <span id="hold">HOLD </span><span id="key">SPACE </span
+          ><span id="push">TO PUSH BACK</span>
           <div id="battery"></div>
         </button>
       </div>
@@ -110,6 +115,6 @@
         >
       </article>
     </div>
-    <script type="module" src="game.js?v=3"></script>
+    <script type="module" src="game.js?v=4"></script>
   </body>
 </html>
