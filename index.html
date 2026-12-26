@@ -34,7 +34,7 @@
         document.head.append(base);
       }
     </script>
-    <link rel="stylesheet" href="style.css?v=4" />
+    <link rel="stylesheet" href="style.css?v=5" />
   </head>
   <body>
     <div id="world"></div>
@@ -104,7 +104,13 @@
         <p id="copy"></p>
         <dl id="report" hidden></dl>
         <p id="incident" hidden></p>
-        <button id="next" class="cta"></button
+        <section id="practice" hidden>
+          <div id="choices"></div>
+          <p id="explanation" aria-live="polite"></p>
+          <a id="lesson" target="_blank" rel="noopener noreferrer" hidden></a>
+        </section>
+        <button id="review" hidden></button>
+        <button id="next" class="cta"></button><button id="back" hidden></button
         ><button id="share" hidden>CHALLENGE A FRIEND</button
         ><button id="save" hidden>SAVE SCORECARD ↓</button
         ><a
@@ -115,6 +121,6 @@
         >
       </article>
     </div>
-    <script type="module" src="game.js?v=4"></script>
+    <script type="module" src="game.js?v=5"></script>
   </body>
 </html>

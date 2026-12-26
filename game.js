@@ -1,3 +1,6 @@
+import { practiceSession } from './practice.js';
+const practice = practiceSession();
+let activeQuestion;
 import { makeCard } from './result.js?v=4';
 import { lang, changeLanguage, onLanguage, tr } from './language.js';
 const chooseText = (en, ru) => (lang === 'ru' ? ru : en);
@@ -263,6 +266,7 @@ function renderLanguage() {
   if (currentPrompt) renderPrompt();
   if (state === 'paused') renderPause();
   if (state === 'end') renderReport();
+  if (state === 'review') practice.render();
   if (state === 'beat') $('notice').textContent = localize(notice);
 }
 for (const id of ['en', 'ru']) $(id).onclick = () => changeLanguage(id);
@@ -290,7 +294,7 @@ function mode(next) {
   state = next;
   holding = false;
   const controls = $('languages');
-  if (state === 'paused' || state === 'end')
+  if (['paused', 'end', 'review'].includes(state))
     $('overlay').querySelector('article').prepend(controls);
   else document.querySelector('header div').prepend(controls);
   for (const [id, active] of Object.entries({
@@ -298,7 +302,11 @@ function mode(next) {
     play: state === 'play',
     pause: state === 'play',
     notice: state === 'beat',
-    overlay: ['paused', 'end'].includes(state),
+    overlay: ['paused', 'end', 'review'].includes(state),
+    review: state === 'end' && practice.count > 0,
+    practice: state === 'review',
+    back: state === 'review',
+    next: true,
     report: state === 'end',
     incident: state === 'end',
     share: state === 'end',
@@ -437,6 +445,7 @@ function enter(n) {
     );
 }
 function start() {
+  practice.reset();
   challenge = invite ?? Math.floor(Math.random() * 46656);
   pay = 95;
   badge = badges[Math.floor(challenge / 180) % 3];
@@ -469,6 +478,15 @@ function technical() {
   const digit = Math.floor(challenge / 6 ** chapter) % 6;
   const [q, good, bad] = rounds[topic][1 + (digit % 3)];
   note = notes[topic][digit % 3];
+  activeQuestion = {
+    topic,
+    variant: digit % 3,
+    q,
+    good,
+    bad,
+    note,
+    goodFirst: digit >= 3,
+  };
   const actions = [
     [
       good,
@@ -481,6 +499,7 @@ function technical() {
     [
       bad,
       () => {
+        practice.add(activeQuestion, false);
         damage(15, 'Moved the CTO three meters closer.');
         d = Math.max(0.74, d - 3);
         if (d <= 1) return caught();
@@ -743,6 +762,10 @@ function renderReport() {
     (bonus ? chooseText('+$10k bonus · ', 'Премия $10 000 · ') : '') +
     tr(incident || 'No concessions to HR.');
   $('next').textContent = chooseText('TRY AGAIN   ↻', 'ЕЩЁ РАЗ   ↻');
+  $('review').textContent =
+    chooseText('RETRY WITHOUT A TIMER', 'РАЗОБРАТЬ БЕЗ ТАЙМЕРА') +
+    ' · ' +
+    practice.count;
   renderShare();
   card = makeCard(
     {
@@ -761,7 +784,22 @@ $('start').onclick = () => {
   audio();
   start();
 };
+function returnToReport() {
+  mode('end');
+  renderReport();
+  $('review').focus({ preventScroll: true });
+}
+$('review').onclick = () => {
+  mode('review');
+  practice.start();
+  $('overlay').scrollTop = 0;
+};
+$('back').onclick = returnToReport;
 $('next').onclick = () => {
+  if (state === 'review') {
+    if (practice.advance()) returnToReport();
+    return;
+  }
   if (state === 'paused') mode('play');
   else start();
   audio();
@@ -845,7 +883,8 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Space' && state === 'play') e.preventDefault();
   if (e.repeat) return;
   if (e.key === 'Escape') {
-    if (state === 'paused') $('next').click();
+    if (state === 'review') returnToReport();
+    else if (state === 'paused') $('next').click();
     else pause();
   }
   if (state !== 'play') return;
@@ -892,7 +931,10 @@ function frame(ms) {
         $('paper').style.visibility = $('phone').style.visibility = holding
           ? 'hidden'
           : 'visible';
-        if (d <= 1) caught();
+        if (d <= 1) {
+          practice.add(activeQuestion, true);
+          caught();
+        }
       }
       if (stage === 3) {
         $('needle').style.left = needle() * 100 + '%';

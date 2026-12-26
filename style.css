@@ -758,3 +758,45 @@ html[lang='ru'] .brand {
     padding: 10px 4px;
   }
 }
+#overlay #review {
+  border-color: #e8cf92;
+  color: #ffe29a;
+}
+#choices {
+  display: flex;
+  gap: 9px;
+}
+#choices button {
+  flex: 1;
+  padding: 12px 8px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#choices button.correct {
+  background: #163b2d;
+  border-color: #8bedb4;
+  color: #b1ffcf;
+}
+#choices button.incorrect {
+  background: #451f1d;
+  border-color: #ff766a;
+  color: #ffd6c9;
+}
+#choices button:disabled {
+  cursor: default;
+}
+#overlay #explanation {
+  font-weight: 650;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #d8e5df;
+}
+#overlay #lesson {
+  color: #ffe29a;
+  padding: 6px 0 10px;
+}
+#overlay #back {
+  border: 0;
+  padding: 8px;
+  color: #bfd2cb;
+}
