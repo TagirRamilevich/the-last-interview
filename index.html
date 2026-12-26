@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#090f10" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'sha256-ZywhOJlx8pGBeUyyN3pDGtyuCVqH4DIzOktZKwDhPB0='; base-uri 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'"
+    />
+    <title>The Last Interview • Kariernik</title>
+    <meta property="og:title" content="The Last Interview — Kariernik" />
+    <meta
+      property="og:description"
+      content="The higher your salary request, the wider her smile. Survive six rounds with HR."
+    />
+    <meta
+      property="og:image"
+      content="https://kariernik.ru/interview/preview.jpg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="description"
+      content="A first-person corporate horror game. Negotiate a salary, escape a printer and survive the final round."
+    />
+    <script>
+      if (location.pathname === '/interview') {
+        const base = document.createElement('base');
+        base.href = '/interview/';
+        document.head.append(base);
+      }
+    </script>
+    <link rel="stylesheet" href="style.css?v=3" />
+  </head>
+  <body>
+    <div id="world"></div>
+    <div id="lens"></div>
+    <header>
+      <span class="brand"><i></i> Kariernik</span>
+      <div>
+        <button id="pause" hidden>Ⅱ PAUSE</button>
+        <button id="sound">SOUND ON</button>
+      </div>
+    </header>
+    <main id="menu">
+      <div class="tag">DATA ANALYST &nbsp; / &nbsp; NIGHT SHIFT</div>
+      <h1>THE LAST<br /><em>INTERVIEW</em></h1>
+      <p>Six rounds. One offer.<br />How much of yourself will you give up?</p>
+      <button class="cta" id="start">BEGIN INTERVIEW <b>→</b></button>
+      <small>Headphones recommended · Horror / flashing lights</small>
+    </main>
+    <section id="play" hidden>
+      <div id="bar"><span id="round"></span><span id="distance"></span></div>
+      <div id="bottom">
+        <aside id="phone">
+          <img src="mascot-clear.png" alt="" />
+          <div>
+            <strong>KARIERNIK &nbsp; • &nbsp; PRIVATE</strong
+            ><span id="advice"></span>
+          </div>
+        </aside>
+        <article id="paper">
+          <div class="tag" id="topic"></div>
+          <h2 id="question"></h2>
+          <label id="pay" hidden
+            ><output id="money" for="salary"></output>
+            <input
+              id="salary"
+              type="range"
+              aria-label="Annual salary in thousands of dollars"
+              min="50"
+              max="250"
+              value="95"
+              step="5"
+          /></label>
+          <div id="meter" hidden>
+            <div id="target"></div>
+            <div id="needle"></div>
+          </div>
+          <div id="answers"></div>
+        </article>
+
+        <button id="torch" hidden>
+          HOLD <span id="key">SPACE </span>TO PUSH BACK
+          <div id="battery"></div>
+        </button>
+      </div>
+    </section>
+    <div id="notice" hidden></div>
+    <div id="overlay" hidden>
+      <article>
+        <img id="mascot" alt="Карьерник" src="mascot-clear.png" />
+        <div id="label" class="tag"></div>
+        <h2 id="headline"></h2>
+        <p id="copy"></p>
+        <dl id="report" hidden></dl>
+        <p id="incident" hidden></p>
+        <button id="next" class="cta"></button
+        ><button id="share" hidden>CHALLENGE A FRIEND</button
+        ><button id="save" hidden>SAVE SCORECARD ↓</button
+        ><a
+          id="link"
+          hidden
+          href="https://kariernik.ru/?utm_source=last_interview"
+          >Practice at Kariernik (RU) ↗</a
+        >
+      </article>
+    </div>
+    <script type="module" src="game.js?v=3"></script>
+  </body>
+</html>
