@@ -43,6 +43,48 @@ const invite =
   /^[0-9]{1,5}$/.test(roundParam) && Number(roundParam) < 46656
     ? Number(roundParam)
     : null;
+// Per page load only. No persistent player ID or raw referrer.
+function createCounter() {
+  if (
+    location.origin !== 'https://kariernik.ru' ||
+    navigator.doNotTrack === '1' ||
+    navigator.globalPrivacyControl ||
+    !crypto.randomUUID
+  )
+    return () => {};
+  const session = crypto.randomUUID();
+  let source = 'direct';
+  if (document.referrer) {
+    const host = new URL(document.referrer).hostname;
+    source =
+      {
+        'astra-games.ycombinator.com': 'yc',
+        'x.com': 'x',
+        'twitter.com': 'x',
+        't.co': 'x',
+        't.me': 'telegram',
+        'web.telegram.org': 'telegram',
+        'kariernik.ru': 'kariernik',
+      }[host] || 'other';
+  }
+  return (action) => {
+    fetch('/api/interview-event', {
+      method: 'POST',
+      credentials: 'omit',
+      keepalive: true,
+      referrerPolicy: 'no-referrer',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        session,
+        action,
+        lang,
+        source,
+        challenge: invite !== null,
+      }),
+    }).catch(() => {});
+  };
+}
+const count = createCounter();
 let challenge,
   note,
   card,
@@ -364,6 +406,7 @@ function promptPlayer(topic, q, advice, actions) {
   renderPrompt();
 }
 function enter(n) {
+  count('stage_' + (n + 1));
   stage = n;
   age = 0;
   step = 0;
@@ -445,6 +488,7 @@ function enter(n) {
     );
 }
 function start() {
+  count('start');
   practice.reset();
   challenge = invite ?? Math.floor(Math.random() * 46656);
   pay = 95;
@@ -730,6 +774,15 @@ function lift() {
   );
 }
 function finish(title, body) {
+  count(
+    'finish_' +
+      {
+        'You got out.': 'escape',
+        'Back on payroll.': 'payroll',
+        'Employee of the month.': 'employee',
+        'On file forever.': 'file',
+      }[title]
+  );
   mode('end');
   report = { title, body };
   copied = false;
@@ -792,6 +845,7 @@ function returnToReport() {
 $('review').onclick = () => {
   mode('review');
   practice.start();
+  count('review');
   $('overlay').scrollTop = 0;
 };
 $('back').onclick = returnToReport;
@@ -824,6 +878,7 @@ $('save').onclick = () => {
   a.download = 'kariernik-' + challenge + '.png';
   a.href = card.toDataURL();
   a.click();
+  count('save');
 };
 $('share').onclick = async () => {
   const link = new URL(location.pathname, location.origin);
@@ -832,6 +887,7 @@ $('share').onclick = async () => {
   link.searchParams.set('lang', lang);
   try {
     await navigator.clipboard.writeText(link.href);
+    count('copy');
     copied = true;
     renderShare();
   } catch {
@@ -976,3 +1032,7 @@ function frame(ms) {
 requestAnimationFrame(frame);
 
 onLanguage(renderLanguage);
+
+$('link').addEventListener('click', () => count('site'));
+$('lesson').addEventListener('click', () => count('lesson'));
+count('view');

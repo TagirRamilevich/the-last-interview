@@ -26,3 +26,7 @@ Ambience created with Sound. Three.js and BufferGeometryUtils are distributed un
 ## Languages
 
 Switch between English and Russian with EN or RU during a round. The game remembers the selection locally. Links can select [English](https://kariernik.ru/interview?lang=en) or [русский](https://kariernik.ru/interview?lang=ru). A fresh visit without a language parameter uses the saved preference or the browser language, with English as the fallback.
+
+## Game statistics
+
+Only the hosted game on kariernik.ru sends gameplay events to its own domain for aggregate reporting in PostHog. Each page load gets a new random ID in memory. Events include the action, interface language, broad referral source and whether a challenge was opened. They exclude answers, salary, raw URLs and the challenge number. The counter respects Do Not Track and Global Privacy Control. Local copies and other hosts run without a reporting service.
